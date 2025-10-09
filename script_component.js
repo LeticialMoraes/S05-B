@@ -175,7 +175,7 @@ class AulasComponent extends HTMLElement {
   }
 
   render(aulas) {
-    const aulasDia = (Array.isArray(aulas) ? aulas : []).filter(a => a.data === this.hoje);
+    const aulasDia = (Array.isArray(aulas) ? aulas : []).filter(a => a.data === 'ter' || a.data === this.hoje);
 
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -189,7 +189,7 @@ class AulasComponent extends HTMLElement {
           const notaNum = parseFloat(a.nota);
           const corNota = isNaN(notaNum)
             ? '#4caf50'
-            : (notaNum < 6 ? '#e53935' : (notaNum < 8 ? '#fb8c00' : '#2e7d32'));
+            : (notaNum < 6 ? '#e53935' : (notaNum >= 6 && notaNum < 8 ? '#fb8c00' : '#2e7d32'));
           return `
             <div class="comp-aula">
               <div class="lable-prova p_lable" style="${provaDisplay}">PROVA: <b>${a.prova}</b></div>
