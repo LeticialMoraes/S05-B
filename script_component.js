@@ -1,9 +1,26 @@
 function openMenu() {
-  document.getElementById("menu_aba").style.display = "block"; 
+  // Verificar qual menu está visível
+  const menuDashboard = document.getElementById("menu_aba");
+  const menuCanal = document.getElementById("menu_aba_canal");
+  
+  if (menuCanal && menuCanal.parentElement.style.display !== 'none') {
+    menuCanal.style.display = "block";
+  } else if (menuDashboard) {
+    menuDashboard.style.display = "block";
+  }
 }
 
 function closeMenu() {
-  document.getElementById("menu_aba").style.display = "none";    
+  // Fechar ambos os menus
+  const menuDashboard = document.getElementById("menu_aba");
+  const menuCanal = document.getElementById("menu_aba_canal");
+  
+  if (menuDashboard) {
+    menuDashboard.style.display = "none";
+  }
+  if (menuCanal) {
+    menuCanal.style.display = "none";
+  }
 }
 
 function temaLim() {
@@ -39,6 +56,220 @@ function temaDark() {
         document.documentElement.style.setProperty(variavel, valor);
     }
 }
+
+
+// Dados das disciplinas e materiais
+let disciplinas = [];
+let disciplinasCarregadas = false;
+
+// Função para obter ícone baseado no código da disciplina
+function obterIconeDisciplina(nomeDisciplina) {
+  const nome = nomeDisciplina.toLowerCase();
+  if (nome.includes('interface') || nome.includes('homem-máquina') || nome.startsWith('s05')) return 'computer';
+  if (nome.includes('circuito') || nome.includes('elétrico') || nome.startsWith('e01')) return 'bolt';
+  if (nome.includes('álgebra') || nome.includes('geometria') || nome.startsWith('m02')) return 'calculate';
+  if (nome.includes('banco') || nome.includes('dados') || nome.includes('bd')) return 'storage';
+  if (nome.includes('algoritmo') || nome.includes('lógica')) return 'code';
+  if (nome.includes('física') || nome.startsWith('f')) return 'science';
+  if (nome.includes('química') || nome.startsWith('q')) return 'beaker';
+  return 'school';
+}
+
+function obterProfessor(nomeDisciplina) {
+  const professores = {
+    'S05 - Interface Homem-máquina': 'Raphael Cardoso Mota Pereira',
+    'E01 - Circuitos Elétricos em Corrente Contínua': 'Antonio Alves',
+    'M02 - Álgebra e Geometria Analítica': 'Edson Josias'
+  };
+  
+  return professores[nomeDisciplina] || `Professor(a) - ${nomeDisciplina.split(' - ')[0]}`;
+}
+
+async function carregarDisciplinas() {
+  if (disciplinasCarregadas) return;
+  
+  try {
+    const response = await fetch('aulas.json');
+    const aulas = await response.json();
+    
+    // Converter aulas em disciplinas únicas
+    const disciplinasMap = new Map();
+    aulas.forEach(aula => {
+      if (!disciplinasMap.has(aula.disciplina)) {
+        const id = aula.disciplina.toLowerCase()
+          .replace(/\s+/g, '-')
+          .replace(/[^a-z0-9-]/g, '')
+          .substring(0, 20);
+        
+        disciplinasMap.set(aula.disciplina, {
+          id: id,
+          nome: aula.disciplina,
+          professor: obterProfessor(aula.disciplina),
+          icon: obterIconeDisciplina(aula.disciplina)
+        });
+      }
+    });
+    
+    disciplinas = Array.from(disciplinasMap.values());
+    disciplinasCarregadas = true;
+  } catch (error) {
+    console.error('Erro ao carregar disciplinas:', error);
+    // Fallback para disciplinas padrão se houver erro
+    disciplinas = [
+      { id: 's05', nome: 'S05 - Interface Homem-máquina', professor: 'Raphael Cardoso Mota Pereira', icon: 'computer' },
+      { id: 'e01', nome: 'E01 - Circuitos Elétricos em Corrente Contínua', professor: 'Antonio Alves', icon: 'bolt' },
+      { id: 'm02', nome: 'M02 - Álgebra e Geometria Analítica', professor: 'Edson Josias', icon: 'calculate' }
+    ];
+  }
+}
+
+const materiaisApoio = [
+  { id: 1, disciplinaNome: 'S05 - Interface Homem-máquina', titulo: 'Guia de Design de Interfaces', tipo: 'PDF', descricao: 'Princípios fundamentais de UX/UI', link: '#' },
+  { id: 2, disciplinaNome: 'S05 - Interface Homem-máquina', titulo: 'Vídeo: Prototipagem Figma', tipo: 'Vídeo', descricao: 'Tutorial completo de prototipagem', link: '#' },
+  { id: 3, disciplinaNome: 'E01 - Circuitos Elétricos em Corrente Contínua', titulo: 'Exercícios Resolvidos - Circuitos', tipo: 'PDF', descricao: 'Lista com gabarito comentado', link: '#' },
+  { id: 4, disciplinaNome: 'M02 - Álgebra e Geometria Analítica', titulo: 'Mapa Mental: Álgebra Linear', tipo: 'Imagem', descricao: 'Resumo visual dos conceitos', link: '#' }
+];
+
+let duvidas = [
+  {
+    id: 1,
+    disciplinaNome: 'S05 - Interface Homem-máquina',
+    assunto: 'Dúvida sobre acessibilidade',
+    descricao: 'Como implementar contraste adequado para daltonismo?',
+    status: 'respondida',
+    resposta: 'Use ferramentas como WebAIM Contrast Checker e teste com simuladores de daltonismo.',
+    data: 'há 2 horas',
+    util: null
+  },
+  {
+    id: 2,
+    disciplinaNome: 'E01 - Circuitos Elétricos em Corrente Contínua',
+    assunto: 'Cálculo de resistência equivalente',
+    descricao: 'Não entendi como calcular em circuitos paralelos',
+    status: 'pendente',
+    resposta: '',
+    data: 'há 30 minutos',
+    util: null
+  }
+];
+
+let disciplinaSelecionada = null;
+
+async function abrirCanalDuvidas() {
+  await carregarDisciplinas();
+  
+  // Fechar o menu se estiver aberto
+  closeMenu();
+  
+  // Esconder o conteúdo principal do dashboard
+  const mainOriginal = document.querySelector('main');
+  if (mainOriginal) {
+    mainOriginal.style.display = 'none';
+  }
+  
+  // Esconder o header original
+  const headerOriginal = document.getElementById('head');
+  if (headerOriginal) {
+    headerOriginal.style.display = 'none';
+  }
+  
+  // Esconder o menu original do dashboard
+  const menuOriginal = document.getElementById('menu_aba');
+  if (menuOriginal) {
+    menuOriginal.style.display = 'none';
+  }
+  
+  // Mostrar o Canal de Dúvidas
+  const canalContainer = document.getElementById('canal-duvidas-container');
+  if (canalContainer) {
+    canalContainer.style.display = 'block';
+    renderizarDisciplinas();
+    temaInatel();
+  }
+}
+
+function voltarDashboard() {
+  // Se estiver dentro de uma matéria, volta para a seleção de disciplinas
+  if (disciplinaSelecionada) {
+    voltarSelecao();
+  } else {
+    // Volta para o dashboard original
+    const mainOriginal = document.querySelector('main');
+    if (mainOriginal) {
+      mainOriginal.style.display = 'block';
+    }
+    
+    const headerOriginal = document.getElementById('head');
+    if (headerOriginal) {
+      headerOriginal.style.display = 'block';
+    }
+    
+    const canalContainer = document.getElementById('canal-duvidas-container');
+    if (canalContainer) {
+      canalContainer.style.display = 'none';
+    }
+  }
+}
+
+function renderizarDisciplinas() {
+  const grid = document.getElementById('disciplinasGrid');
+  if (!grid) return;
+  
+  grid.innerHTML = disciplinas.map(d => `
+    <div class="card-disciplina" onclick="selecionarDisciplina('${d.id}')">
+      <div class="disciplina-icon">
+        <span class="material-symbols-outlined">${d.icon}</span>
+      </div>
+      <h3>${d.nome}</h3>
+      <p>${d.professor}</p>
+    </div>
+  `).join('');
+}
+
+function selecionarDisciplina(id) {
+  disciplinaSelecionada = disciplinas.find(d => d.id === id);
+  if (!disciplinaSelecionada) return;
+  
+  document.getElementById('disciplinasGrid').style.display = 'none';
+  document.getElementById('conteudoDisciplina').style.display = 'block';
+  document.getElementById('disciplinaNomeSelecionada').textContent = disciplinaSelecionada.nome;
+  document.getElementById('disciplinaProfessor').textContent = disciplinaSelecionada.professor;
+  
+  // Mostrar a seção de materiais
+  document.getElementById('conteudoMateriais').style.display = 'block';
+  
+  renderizarMateriais();
+}
+
+function voltarSelecao() {
+  disciplinaSelecionada = null;
+  document.getElementById('disciplinasGrid').style.display = 'grid';
+  document.getElementById('conteudoDisciplina').style.display = 'none';
+}
+
+
+function renderizarMateriais() {
+  if (!disciplinaSelecionada) return;
+  const grid = document.getElementById('materiaisGrid');
+  if (!grid) return;
+  
+  const materiais = materiaisApoio.filter(m => m.disciplinaNome === disciplinaSelecionada.nome);
+  
+  if (materiais.length === 0) {
+    grid.innerHTML = '<p class="texto-vazio">Nenhum material disponível para esta disciplina.</p>';
+    return;
+  }
+  
+  grid.innerHTML = materiais.map(m => `
+    <div class="card-material">
+      <h4>${m.titulo}</h4>
+      <p>${m.descricao}</p>
+      <a href="${m.link}" class="btn-acessar" target="_blank">Acessar</a>
+    </div>
+  `).join('');
+}
+
+
 
 
 
