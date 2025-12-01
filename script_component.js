@@ -304,9 +304,53 @@ function renderizarMateriais() {
     <div class="card-material">
       <h4>${m.titulo}</h4>
       <p>${m.descricao}</p>
-      <a href="${m.link}" class="btn-acessar" target="_blank">Acessar</a>
+      <button class="btn-acessar" onclick="acessarMaterial(${m.id})">Acessar</button>
     </div>
   `).join('');
+}
+
+// Função para acessar material - mostra preview na mesma aba
+function acessarMaterial(materialId) {
+  const material = materiaisApoio.find(m => m.id === materialId);
+  if (!material) return;
+  
+  abrirPreviewMaterial(material);
+}
+
+function abrirPreviewMaterial(material) {
+  const modal = document.getElementById('modalPreviewMaterial');
+  if (!modal) return;
+  
+  // Preencher informações do material
+  document.getElementById('previewTitulo').textContent = material.titulo;
+  document.getElementById('previewDescricao').textContent = material.descricao;
+  document.getElementById('previewTipo').textContent = material.tipo;
+  
+  // Se tiver link, mostrar botão de acesso
+  const btnAcessarLink = document.getElementById('btnAcessarLink');
+  if (material.link && material.link !== '#') {
+    btnAcessarLink.style.display = 'inline-block';
+    btnAcessarLink.href = material.link;
+  } else {
+    btnAcessarLink.style.display = 'none';
+  }
+  
+  // Mostrar modal
+  modal.style.display = 'flex';
+  
+  // Fechar ao clicar fora do modal
+  modal.addEventListener('click', function(event) {
+    if (event.target === modal) {
+      fecharPreviewMaterial();
+    }
+  });
+}
+
+function fecharPreviewMaterial() {
+  const modal = document.getElementById('modalPreviewMaterial');
+  if (modal) {
+    modal.style.display = 'none';
+  }
 }
 
 // Funções para o formulário de dúvida

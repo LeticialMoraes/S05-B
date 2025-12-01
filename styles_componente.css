@@ -745,6 +745,9 @@ button {
   font-size: 13px;
   font-weight: 600;
   transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+  position: relative;
 }
 
 .btn-acessar:hover {

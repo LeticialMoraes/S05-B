@@ -124,6 +124,29 @@ menu
       </form>
     </div>
   </div>
+
+  <!-- Modal de Preview de Material -->
+  <div id="modalPreviewMaterial" class="modal-duvida" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="previewTitulo">Preview do Material</h2>
+        <span class="material-symbols-outlined modal-close" onclick="fecharPreviewMaterial()">close</span>
+      </div>
+      <div style="padding: 24px;">
+        <div style="margin-bottom: 16px;">
+          <strong>Tipo:</strong> <span id="previewTipo"></span>
+        </div>
+        <div style="margin-bottom: 24px;">
+          <strong>Descrição:</strong>
+          <p id="previewDescricao" style="margin-top: 8px; color: #666;"></p>
+        </div>
+        <div class="form-actions" style="justify-content: center;">
+          <a id="btnAcessarLink" href="#" class="btn-enviar" style="text-decoration: none; display: inline-block;">Abrir Material</a>
+          <button type="button" class="btn-cancelar" onclick="fecharPreviewMaterial()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
     </main>
   </div>
 </body>
