@@ -235,9 +235,13 @@ function selecionarDisciplina(id) {
   document.getElementById('disciplinaNomeSelecionada').textContent = disciplinaSelecionada.nome;
   document.getElementById('disciplinaProfessor').textContent = disciplinaSelecionada.professor;
   
+  // Mostrar a seção de dúvidas
+  document.getElementById('conteudoDuvidas').style.display = 'block';
+  
   // Mostrar a seção de materiais
   document.getElementById('conteudoMateriais').style.display = 'block';
   
+  renderizarDuvidas();
   renderizarMateriais();
 }
 
@@ -247,6 +251,42 @@ function voltarSelecao() {
   document.getElementById('conteudoDisciplina').style.display = 'none';
 }
 
+
+function renderizarDuvidas() {
+  if (!disciplinaSelecionada) return;
+  const lista = document.getElementById('duvidasLista');
+  if (!lista) return;
+  
+  const duvidasDisciplina = duvidas.filter(d => d.disciplinaNome === disciplinaSelecionada.nome);
+  
+  if (duvidasDisciplina.length === 0) {
+    lista.innerHTML = '<p class="texto-vazio">Você ainda não enviou dúvidas para esta disciplina.</p>';
+    return;
+  }
+  
+  lista.innerHTML = duvidasDisciplina.map(d => {
+    const badgeClass = d.status === 'respondida' ? 'badge-respondida' : 'badge-pendente';
+    const badgeText = d.status === 'respondida' ? 'Respondida' : 'Pendente';
+    const respostaHtml = d.status === 'respondida' && d.resposta ? `
+      <div class="duvida-resposta">
+        <strong>Resposta do Professor:</strong>
+        <p>${d.resposta}</p>
+      </div>
+    ` : '';
+    
+    return `
+      <div class="card-duvida">
+        <div class="duvida-header">
+          <h4>${d.assunto}</h4>
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <p class="duvida-descricao">${d.descricao}</p>
+        ${respostaHtml}
+        <div class="duvida-data">Enviada ${d.data}</div>
+      </div>
+    `;
+  }).join('');
+}
 
 function renderizarMateriais() {
   if (!disciplinaSelecionada) return;
@@ -267,6 +307,76 @@ function renderizarMateriais() {
       <a href="${m.link}" class="btn-acessar" target="_blank">Acessar</a>
     </div>
   `).join('');
+}
+
+// Funções para o formulário de dúvida
+function abrirFormularioDuvida() {
+  const modal = document.getElementById('modalDuvida');
+  if (modal) {
+    modal.style.display = 'flex';
+    // Limpar formulário
+    document.getElementById('formDuvida').reset();
+    
+    // Fechar ao clicar fora do modal
+    modal.addEventListener('click', function(event) {
+      if (event.target === modal) {
+        fecharFormularioDuvida();
+      }
+    });
+  }
+}
+
+function fecharFormularioDuvida() {
+  const modal = document.getElementById('modalDuvida');
+  if (modal) {
+    modal.style.display = 'none';
+    // Limpar formulário
+    document.getElementById('formDuvida').reset();
+  }
+}
+
+function enviarDuvida(event) {
+  event.preventDefault();
+  
+  if (!disciplinaSelecionada) {
+    alert('Por favor, selecione uma disciplina primeiro.');
+    return;
+  }
+  
+  const assunto = document.getElementById('assuntoDuvida').value.trim();
+  const descricao = document.getElementById('descricaoDuvida').value.trim();
+  
+  if (!assunto || !descricao) {
+    alert('Por favor, preencha todos os campos.');
+    return;
+  }
+  
+  // Criar nova dúvida
+  const novaDuvida = {
+    id: duvidas.length + 1,
+    disciplinaNome: disciplinaSelecionada.nome,
+    assunto: assunto,
+    descricao: descricao,
+    status: 'pendente',
+    resposta: '',
+    data: 'agora',
+    util: null
+  };
+  
+  // Adicionar à lista de dúvidas
+  duvidas.push(novaDuvida);
+  
+  // Fechar modal
+  fecharFormularioDuvida();
+  
+  // Atualizar a lista de dúvidas
+  renderizarDuvidas();
+  
+  // Mostrar mensagem de sucesso
+  alert('Sua dúvida foi enviada com sucesso! O professor receberá sua mensagem.');
+  
+  // Aqui você pode adicionar código para enviar para um servidor/API
+  console.log('Dúvida enviada:', novaDuvida);
 }
 
 

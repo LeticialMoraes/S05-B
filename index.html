@@ -80,13 +80,54 @@ menu
         <div class="card-disciplina-info">
           <h2 id="disciplinaNomeSelecionada"></h2>
           <p id="disciplinaProfessor"></p>
+          <button id="btnEnviarDuvida" class="btn-enviar-duvida" onclick="abrirFormularioDuvida()">
+            <span class="material-symbols-outlined">help </span>
+            Enviar Dúvida ao Professor
+          </button>
         </div>
         
         <div id="conteudoMateriais" class="conteudo-aba">
           <h3 class="secao-titulo">Materiais de Apoio</h3>
           <div class="materiais-grid" id="materiaisGrid"></div>
         </div>
+        
+        <div id="conteudoDuvidas" class="conteudo-aba">
+          <h3 class="secao-titulo">Minhas Dúvidas</h3>
+          <div style="padding: 0 20px; margin-bottom: 20px;">
+            <button id="btnEnviarDuvida" class="btn-enviar-duvida" onclick="abrirFormularioDuvida()">
+              <span class="material-symbols-outlined">help </span>
+              Enviar Dúvida ao Professor
+            </button>
+          </div>
+          <div class="duvidas-lista" id="duvidasLista"></div>
+        </div>
       </div>
+    </main>
+  </div>
+
+  <!-- Modal de Envio de Dúvida -->
+  <div id="modalDuvida" class="modal-duvida" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Enviar Dúvida ao Professor</h2>
+        <span class="material-symbols-outlined modal-close" onclick="fecharFormularioDuvida()">close</span>
+      </div>
+      <form id="formDuvida" onsubmit="enviarDuvida(event)">
+        <div class="form-group">
+          <label for="assuntoDuvida">Assunto da Dúvida</label>
+          <input type="text" id="assuntoDuvida" name="assunto" placeholder="Ex: Dúvida sobre acessibilidade" required>
+        </div>
+        <div class="form-group">
+          <label for="descricaoDuvida">Descreva sua dúvida</label>
+          <textarea id="descricaoDuvida" name="descricao" rows="6" placeholder="Escreva aqui sua dúvida detalhada..." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancelar" onclick="fecharFormularioDuvida()">Cancelar</button>
+          <button type="submit" class="btn-enviar">Enviar Dúvida</button>
+        </div>
+      </form>
+    </div>
+  </div>
     </main>
   </div>
 </body>
